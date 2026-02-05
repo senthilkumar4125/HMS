@@ -1,0 +1,99 @@
+{
+  "family": "hospital-management-system",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "1024",
+  "memory": "2048",
+  "executionRoleArn": "arn:aws:iam::ACCOUNT:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::ACCOUNT:role/ecsTaskRole",
+  "containerDefinitions": [
+    {
+      "name": "auth-service",
+      "image": "YOUR_ACCOUNT.dkr.ecr.REGION.amazonaws.com/hospital-auth-service:latest",
+      "portMappings": [
+        {
+          "containerPort": 8001,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "DATABASE_URL",
+          "value": "postgresql+asyncpg://postgres:password@postgres:5432/hospital_db"
+        },
+        {
+          "name": "REDIS_URL",
+          "value": "redis://redis:6379/0"
+        },
+        {
+          "name": "SECRET_KEY",
+          "value": "your-production-secret-key"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/hospital-management",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    },
+    {
+      "name": "patient-service",
+      "image": "YOUR_ACCOUNT.dkr.ecr.REGION.amazonaws.com/hospital-patient-service:latest",
+      "portMappings": [
+        {
+          "containerPort": 8002,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "DATABASE_URL",
+          "value": "postgresql+asyncpg://postgres:password@postgres:5432/hospital_db"
+        },
+        {
+          "name": "REDIS_URL",
+          "value": "redis://redis:6379/0"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/hospital-management",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    },
+    {
+      "name": "doctor-service",
+      "image": "YOUR_ACCOUNT.dkr.ecr.REGION.amazonaws.com/hospital-doctor-service:latest",
+      "portMappings": [
+        {
+          "containerPort": 8003,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "DATABASE_URL",
+          "value": "postgresql+asyncpg://postgres:password@postgres:5432/hospital_db"
+        },
+        {
+          "name": "REDIS_URL",
+          "value": "redis://redis:6379/0"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/hospital-management",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
